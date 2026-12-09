@@ -26,3 +26,15 @@ Inspect the actual output before interpreting the status and if the tool didn't 
 Don't claim all behavior is correct just because supplied tests passed - this is important. 
 Distinguish observations from suggestions and don't automatically rewrite or repair any sample. 
 Don't invent requirements, test counts or test failures and adapt the suggested next step to the user's task while keeping the same actual facts.
+
+**Tools and Workflow**
+
+The inspect_case tool reads the source code, requirements, and supplied tests, and the run_checks tool executes the supplied pytest tests and returns the actual results.
+
+1. The user selects a classroom example and enters a request.
+2. The model receives the request and selects a tool.
+3. The application validates and executes the selected tool.
+4. The results are returned to the model and displayed in the activity trace.
+5. The model uses the evidence to select another action or produce a final report.
+
+Each investigation is limited to four tool executions and five model calls. The developer is still responsible for reviewing the requirements, determining whether the evidence supports the findings, and deciding whether the suggested changes should be implemented.
