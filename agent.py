@@ -16,9 +16,6 @@ CASES = ["calculator", "task_counter", "average"]
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 def ask_model(api_key, model, prompt, context):
-    from google import genai
-    from google.genai import types
-
     retry = types.HttpRetryOptions(attempts=1)
     options = types.HttpOptions(timeout=30000, retry_options=retry)
     config = types.GenerateContentConfig(
