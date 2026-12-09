@@ -1,14 +1,19 @@
-# Controls the model requests and runs the selected classroom tools.
+'''
+Name: Danica Chakroborty
+Assignment: Bug Buddy!! Assignment 4
+Pledge: I pledge my honor that I have abided by the Stevens Honor System - Danica Chakroborty
+'''
 import json
 import subprocess
 import sys
 from pathlib import Path
 from datetime import datetime, timezone
+from google import genai
+from google.genai import types
 
 ROOT = Path(__file__).resolve().parent
 CASES = ["calculator", "task_counter", "average"]
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
-
 
 def ask_model(api_key, model, prompt, context):
     from google import genai
@@ -29,8 +34,6 @@ def ask_model(api_key, model, prompt, context):
         )
         answer = json.loads(response.text)
     return answer
-
-
 def execute_tool(action, case_id):
     command = [sys.executable, str(ROOT / "tool_runner.py"), action, case_id]
     completed = subprocess.run(command, cwd=ROOT, capture_output=True,
@@ -38,14 +41,12 @@ def execute_tool(action, case_id):
     if completed.returncode != 0:
         raise RuntimeError("The classroom tool could not finish.")
     return json.loads(completed.stdout)
-
-
 def investigate(case_id, task, api_key, model=DEFAULT_MODEL):
     result = {"case_id": case_id, "task": task, "model": model,
               "trace": [], "report": None, "error": "", "calls": 0,
               "tool_count": 0, "saved_at": datetime.now(timezone.utc).isoformat()}
     if case_id not in CASES:
-        result["error"] = "This classroom case is not supported."
+        result["error"] = "This classroom case is not supported sorry!!"
         return result
     if not api_key:
         result["error"] = "The model service is not configured. Try a saved replay."
@@ -64,16 +65,16 @@ def investigate(case_id, task, api_key, model=DEFAULT_MODEL):
         try:
             answer = ask_model(api_key, model, prompt, context)
         except (ValueError, TypeError):
-            notices.append("The last reply was not valid JSON. Return a valid action object.")
+            notices.append("The last reply was not valid JSON unfortunately so return a valid action object.")
             continue
         except Exception as error:
             code = getattr(error, "code", None)
             if code == 429 or str(code) == "429":
-                result["error"] = "The model quota has been reached. Try again later or use a saved replay."
+                result["error"] = "The model quota has been reached, I'm so sorry - please try again later or use a saved replay."
             elif "timeout" in type(error).__name__.lower():
-                result["error"] = "The model request timed out. Try again or use a saved replay."
+                result["error"] = "The model request timed out, I'm so sorry - please try again or use a saved replay."
             else:
-                result["error"] = "The model service could not respond. Check the configuration or try a saved replay."
+                result["error"] = "The model service could not respond, please check the configuration or try a saved replay."
             return result
 
         if not isinstance(answer, dict):
@@ -83,10 +84,10 @@ def investigate(case_id, task, api_key, model=DEFAULT_MODEL):
         selected_case = answer.get("case_id")
         reason = answer.get("reason")
         if selected_case != case_id:
-            notices.append("Use the selected case ID only: " + case_id)
+            notices.append("Use the selected case ID only please: " + case_id)
             continue
         if not isinstance(reason, str) or not reason.strip():
-            notices.append("Include a short reason for the selected action.")
+            notices.append("Include a short reason for the selected action")
             continue
 
         if action == "final":
@@ -110,43 +111,43 @@ def investigate(case_id, task, api_key, model=DEFAULT_MODEL):
             return result
 
         if action not in ["inspect_case", "run_checks"]:
-            notices.append("That action is not allowed. Choose one of the two supplied tools or final.")
+            notices.append("That action is not allowed unfortunately but please choose one of the two supplied tools or final.")
             continue
         if result["tool_count"] >= 4 or call == 4:
-            notices.append("No more tool actions are available. Return final if both tools ran.")
+            notices.append("No more tool actions are available, please return final if both tools ran.")
             continue
         result["tool_count"] += 1
         entry = {"action": action, "reason": reason}
         try:
             observation = execute_tool(action, case_id)
         except subprocess.TimeoutExpired:
-            entry["result"] = "The tool timed out. No completed result is available."
+            entry["result"] = "The tool timed out, no completed result is available I'm sorry!!"
             result["trace"].append(entry)
-            result["error"] = "The classroom tool timed out. No test outcome can be inferred from this error."
+            result["error"] = "The classroom tool timed out so no test outcome can be inferred from this error I'm sorry!!"
             return result
         except Exception:
             entry["result"] = "The tool could not execute."
             result["trace"].append(entry)
-            result["error"] = "The classroom tool could not execute. Check that the original starter files are in the Starter Files folder next to app.py."
+            result["error"] = "The classroom tool could not execute, sorry, please check that the original starter files are in the Starter Files folder next to app.py."
             return result
         entry["result"] = observation
         result["trace"].append(entry)
         if not isinstance(observation, dict):
-            result["error"] = "The classroom tool returned an unexpected result."
+            result["error"] = "The classroom tool returned an unexpected result...."
             return result
         if observation.get("case_id") != case_id:
-            result["error"] = "The classroom tool returned evidence for the wrong case."
+            result["error"] = "The classroom tool returned evidence for the wrong case...."
             return result
         if action == "inspect_case":
             if not observation.get("requirements") or not observation.get("source_code") or not observation.get("test_code"):
-                result["error"] = "The inspection did not return the complete classroom case."
+                result["error"] = "The inspection did not return the complete classroom case..."
                 return result
         if action == "run_checks":
             if observation.get("status") == "timeout":
-                notices.append("The test run timed out. No completed test result is available.")
+                notices.append("The test run timed out. No completed test result is available, I'm sorry!!")
             elif observation.get("exit_code") not in [0, 1]:
-                notices.append("Pytest did not complete normally. Do not interpret this as a confirmed defect or passing test.")
+                notices.append("Pytest did not complete normally please don't interpret this as a confirmed defect or passing test.")
         used_tools.append(action)
 
-    result["error"] = "The investigation reached its model call limit without a complete report. See the evidence collected so far."
+    result["error"] = "The investigation reached its model call limit without a complete report, so please see the evidence collected so far."
     return result
