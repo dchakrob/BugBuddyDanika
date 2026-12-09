@@ -27,7 +27,7 @@ Don't claim all behavior is correct just because supplied tests passed - this is
 Distinguish observations from suggestions and don't automatically rewrite or repair any sample. 
 Don't invent requirements, test counts or test failures and adapt the suggested next step to the user's task while keeping the same actual facts.
 
-**Tools and Workflow**
+Tools and Workflow
 
 The inspect_case tool reads the source code, requirements, and supplied tests, and the run_checks tool executes the supplied pytest tests and returns the actual results.
 
